@@ -8,7 +8,7 @@
   "scripts": {
     "start": "bun src/main.ts",
     "dev": "bun --watch src/main.ts",
-    "build": "bun build/build.ts",
+    "build:custom": "bun build/build.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test"
   },

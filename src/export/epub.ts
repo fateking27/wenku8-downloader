@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
-import { EPub } from "@lesjoursfr/html-to-epub";
+import { EPub } from "../../@lesjoursfr/html-to-epub";
 import { PATHS, SETTINGS } from "../config";
 import { fetchChapter } from "../domain/content";
 import { downloadCover, downloadImagesWithMap, volumeImageDir } from "../domain/images";

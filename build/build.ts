@@ -8,7 +8,9 @@ import { createTarGz } from "./createArchive";
 const OUTPUT_DIR = path.join(process.cwd(), "dist");
 const ROOT = process.cwd();
 
-const packageJson = (await Bun.file(path.join(ROOT, "package.json")).json()) as {
+const packageJson = (await Bun.file(
+  path.join(ROOT, "package.json"),
+).json()) as {
   version?: string;
 };
 const VERSION = packageJson.version ?? "0.0.0";
@@ -45,10 +47,13 @@ const copyAssetsPlugin: BunPlugin = {
       console.log(`构建完成，输出了 ${result.outputs.length} 个文件`);
 
       writeJsonIfMissing(path.join(OUTPUT_DIR, "wenku8.json"), { cookie: "" });
-      writeJsonIfMissing(path.join(OUTPUT_DIR, "proxy.config.json"), DEFAULT_PROXY_CONFIG);
+      writeJsonIfMissing(
+        path.join(OUTPUT_DIR, "proxy.config.json"),
+        DEFAULT_PROXY_CONFIG,
+      );
 
       const copies: [string, string][] = [
-        [path.join(ROOT, "node_modules/@lesjoursfr"), path.join(OUTPUT_DIR, "@lesjoursfr")],
+        [path.join(ROOT, "@lesjoursfr"), path.join(OUTPUT_DIR, "@lesjoursfr")],
         [path.join(ROOT, "assets"), path.join(OUTPUT_DIR, "assets")],
       ];
 
@@ -72,6 +77,8 @@ const result = await Bun.build({
       description: "wenku8-downloader built with Bun.",
       icon: "./assets/wenku8.ico",
     },
+    // @ts-ignore
+    aot: true, // 启用 AOT 编译
   },
   minify: true,
   plugins: [copyAssetsPlugin],
@@ -89,13 +96,18 @@ for (const output of result.outputs) {
 }
 
 // 可执行文件与运行所需资源都就绪后，再打包成最小体积的 tar.gz。
-const archivePath = path.join(OUTPUT_DIR, `wenku8-downloader-v${VERSION}.tar.gz`);
+const archivePath = path.join(
+  OUTPUT_DIR,
+  `wenku8-downloader-v${VERSION}.tar.gz`,
+);
 
 try {
   const archive = await createTarGz(OUTPUT_DIR, archivePath);
   console.log(paint("greenBright", `压缩包：${archivePath}`));
   console.log(`共 ${archive.entries} 个文件，${formatBytes(archive.bytes)}`);
 } catch (error) {
-  console.error(`创建压缩包失败：${error instanceof Error ? error.message : String(error)}`);
+  console.error(
+    `创建压缩包失败：${error instanceof Error ? error.message : String(error)}`,
+  );
   process.exit(1);
 }
